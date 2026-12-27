@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>Secret Message</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: #050505; color: white;
+      font-family: Georgia, "Times New Roman", serif; overflow: hidden;
+      display: grid; place-items: center;
+    }
+    .screen { width: min(100vw, 560px); min-height: 100vh; padding: 28px 18px 36px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .top { color: #aaa; font: 12px monospace; letter-spacing: 2px; margin-bottom: 22px; }
+    h1 { font-size: clamp(20px, 5vw, 28px); font-weight: 400; margin: 0 0 12px; text-align:center; }
+    .sub { color:#888; font: 12px monospace; margin-bottom: 30px; }
+    button {
+      border: 1px solid #a91622; color: white; background: #17070a;
+      padding: 14px 22px; border-radius: 999px; font-size: 15px;
+      cursor: pointer; box-shadow: 0 0 24px #a9162233;
+    }
+    #heart { display:none; width: min(94vw, 470px); height: min(76vh, 590px);
+      position:relative; margin-top: 8px; }
+    .word { position:absolute; white-space:nowrap; font-size: clamp(10px, 2.8vw, 16px);
+      font-weight: bold; opacity:0; transform: scale(.7); animation: appear .5s forwards; }
+    .red { color:#ff2638; text-shadow:0 0 8px #ff001a55; }
+    .white { color:#f3f0ed; text-shadow:0 0 8px #ffffff44; }
+    @keyframes appear { to { opacity:1; transform:scale(1); } }
+    .hint { color:#666; font:11px monospace; margin-top: 18px; text-align:center; }
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <div class="top">INITIALIZING HEART.PROTOCOL</div>
+    <h1>Секретное сообщение</h1>
+    <div class="sub">ACCESS GRANTED ONLY TO YOU</div>
+    <button id="start">Открыть сообщение</button>
+    <div id="heart" aria-label="Сердце из признаний"></div>
+    <div class="hint" id="hint">tap to reveal</div>
+  </main>
+<script>
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+  const phrases = [
+    ["Ich liebe dich", "red"], ["Ti amo", "white"], ["Aku cinta kamu", "red"],
+    ["愛してる", "white"], ["Seni seviyorum", "red"], ["Te amo", "red"],
+    ["Я тебя люблю", "white"], ["Je t'aime", "white"], ["Kocham cię", "red"],
+    ["Ik hou van jou", "red"], ["사랑해", "white"], ["我爱你", "white"],
+    ["Eu te amo", "red"], ["أحبك", "white"], ["รักนะ", "red"], ["I love you", "white"]
+  ];
+  // Normalized positions form a heart silhouette; each phrase is placed independently.
+  const positions = [
+    [24,10],[55,10],[12,21],[40,21],[69,21],
+    [5,33],[28,33],[53,33],[78,33],
+    [13,45],[38,45],[64,45],
+    [22,57],[49,57],[70,57],
+    [34,69],[55,69],
+    [43,80]
+  ];
+  const heart = document.getElementById('heart');
+  const start = document.getElementById('start');
+  start.addEventListener('click', () => {
+    start.style.display = 'none';
+    document.querySelector('h1').textContent = 'Я тебя люблю';
+    document.querySelector('.sub').textContent = 'MESSAGE DECRYPTED';
+    heart.style.display = 'block';
+    document.getElementById('hint').textContent = '♥';
+    positions.forEach((p, i) => {
+      const [phrase, color] = phrases[i % phrases.length];
+      const el = document.createElement('span');
+      el.className = 'word ' + color;
+      el.textContent = phrase;
+      el.style.left = p[0] + '%';
+      el.style.top = p[1] + '%';
+      el.style.animationDelay = (i * 170) + 'ms';
+      heart.appendChild(el);
+    });
+  });
+</script>
+</body>
+</html>
